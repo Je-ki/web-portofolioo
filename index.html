@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Ahmad Dzaky Maryadi - Portofolio</title>
-  <meta name="claude:search" content="Website portofolio pribadi Ahmad Dzaky Maryadi, web developer. Halaman satu layar dengan tema Spider-Man: warna merah dan biru, jaring laba-laba, foto bergaya panel komik. Berisi tentang, keahlian, proyek, hobi, dan formulir kontak.">
+  <meta name="claude:search" content="Website portofolio pribadi Ahmad Dzaky Maryadi, web developer. Halaman satu layar dengan tema Spider-Man: warna merah dan biru, jaring laba-laba, foto bergaya panel komik. Berisi tentang, keahlian, proyek, hobi, game parkour lari tanpa henti 3D dengan karakter Jeki, dan formulir kontak.">
   <meta name="description" content="Portofolio Ahmad Dzaky Maryadi. Web developer dengan tema Spider-Man.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -179,6 +179,29 @@ h1 .outline{color:transparent;-webkit-text-stroke:2px var(--red);text-shadow:4px
   .loader{display:none}
 }
 
+/* Game */
+.game-wrap{max-width:860px;margin:0 auto}
+.game-hud{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px}
+.game-hud div{flex:1;background:var(--navy);color:#fff;padding:8px 14px;transform:skew(-6deg);box-shadow:4px 4px 0 var(--red)}
+.game-hud dt{font-size:.8rem;color:#b9c3ff;line-height:1.2}
+.game-hud dd{font-family:var(--display);font-size:1.8rem;line-height:1.1}
+.game-arena{position:relative;height:clamp(400px,72vw,560px);overflow:hidden;background:linear-gradient(180deg,#0a1236,#1f3a8f 60%,#b3253f);
+  border:4px solid var(--ink);box-shadow:10px 10px 0 var(--red),20px 20px 0 var(--blue);touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.game-arena.playing{touch-action:none}
+.game-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.game-overlay{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center;padding:20px;background:rgba(7,9,31,.8);color:#fff}
+.game-overlay[hidden]{display:none}
+.game-overlay h3{font-family:var(--display);font-weight:400;font-size:clamp(2rem,6vw,3.2rem);line-height:1.05;text-transform:uppercase;background:var(--red);padding:0 14px;transform:skew(-6deg)}
+.game-overlay p{max-width:46ch;color:#d6dcff}
+.game-pad{display:none;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:26px}
+.game-pad button{font-size:1.3rem;padding:12px 0;border:0;background:var(--navy);color:#fff;cursor:pointer;box-shadow:3px 3px 0 var(--red);touch-action:manipulation}
+.game-pad button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--red)}
+@media (pointer:coarse){.game-pad{display:grid}}
+.game-legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:26px;font-size:.95rem}
+.game-legend+.game-legend{margin-top:8px}
+.game-legend span{display:inline-flex;align-items:center;gap:6px}
+kbd{font-family:var(--body);font-weight:600;font-size:.85rem;background:#fff;border:2px solid var(--navy);border-bottom-width:4px;padding:0 7px;border-radius:4px}
+
 .nav{padding-top:calc(14px + env(safe-area-inset-top,0px))}
 
 </style>
@@ -209,6 +232,7 @@ h1 .outline{color:transparent;-webkit-text-stroke:2px var(--red);text-shadow:4px
       <a href="#skills">Keahlian</a>
       <a href="#projects">Proyek</a>
       <a href="#hobbies">Hobi</a>
+      <a href="#game">Game</a>
       <a href="#contact" class="nav-cta">Kontak</a>
     </nav>
   </header>
@@ -370,6 +394,45 @@ h1 .outline{color:transparent;-webkit-text-stroke:2px var(--red);text-shadow:4px
       </div>
     </section>
 
+    <!-- Game -->
+    <section class="section" id="game">
+      <div class="section-head">
+        <h2>Game</h2>
+        <p>Istirahat sebentar. Lari di jalanan kota bersama Jeki dalam game parkour 3D ini!</p>
+      </div>
+      <div class="game-wrap">
+        <dl class="game-hud">
+          <div><dt>Skor</dt><dd id="gScore">0</dd></div>
+          <div><dt>Koin</dt><dd id="gCoins">0</dd></div>
+          <div><dt>Rekor</dt><dd id="gBest">0</dd></div>
+        </dl>
+        <div class="game-arena" id="arena">
+          <div class="game-overlay" id="gOverlay">
+            <h3 id="gTitle">Web Runner 3D</h3>
+            <p id="gText">Lari tanpa henti di jalanan kota. Kumpulkan koin jaring, lompati palang, meluncur di bawah balok, dan hindari kontainer. Makin jauh, makin cepat!</p>
+            <button type="button" class="btn btn-red" id="gStart">Mulai main</button>
+          </div>
+        </div>
+        <div class="game-pad" aria-label="Tombol kontrol">
+          <button type="button" data-act="left" aria-label="Pindah ke kiri">◀</button>
+          <button type="button" data-act="up" aria-label="Lompat">▲</button>
+          <button type="button" data-act="down" aria-label="Meluncur">▼</button>
+          <button type="button" data-act="right" aria-label="Pindah ke kanan">▶</button>
+        </div>
+        <p class="game-legend">
+          <span><kbd>←</kbd><kbd>→</kbd> Pindah jalur</span>
+          <span><kbd>↑</kbd> atau <kbd>Spasi</kbd> Lompat</span>
+          <span><kbd>↓</kbd> Meluncur</span>
+          <span>Di ponsel: usap layar</span>
+        </p>
+        <p class="game-legend">
+          <span>Palang merah: lompat</span>
+          <span>Balok atas: meluncur</span>
+          <span>Kontainer biru: pindah jalur</span>
+        </p>
+      </div>
+    </section>
+
     <!-- Contact -->
     <section class="section" id="contact">
       <div class="section-head">
@@ -483,6 +546,597 @@ h1 .outline{color:transparent;-webkit-text-stroke:2px var(--red);text-shadow:4px
     });
   }, { threshold: 0.4 });
   document.querySelectorAll('[data-count], .skill').forEach(function (el) { io.observe(el); });
+
+  // Game: Web Runner 3D (Three.js dimuat saat dibutuhkan)
+  (function () {
+    var arena = document.getElementById('arena');
+    if (!arena) return;
+    var overlay = document.getElementById('gOverlay');
+    var elScore = document.getElementById('gScore');
+    var elCoins = document.getElementById('gCoins');
+    var elBest = document.getElementById('gBest');
+    var title = document.getElementById('gTitle');
+    var text = document.getElementById('gText');
+    var startBtn = document.getElementById('gStart');
+    var pad = document.querySelector('.game-pad');
+
+    var THREE_URL = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+    var LANES = [-2.4, 0, 2.4];
+    var SPAWN_Z = -120, BASE = 15, MAX = 34;
+
+    var T = null, renderer, scene, camera, roadTex, hero, shadow, webMesh;
+    var G = {}, M = {};
+    var ready = false, visible = false, state = 'idle', raf = 0, last = 0, loading = null;
+    var buildings = [], obstacles = [], coinList = [];
+    var p = { x: 0, y: 0, vy: 0, lane: 1, sliding: false, slideT: 0 };
+    var speed = 7, time = 0, dist = 0, coins = 0, runT = 0, deadT = 0, shake = 0, webT = 0;
+    var farRowZ = 0, nextGap = 20, camBaseY = 4.3, camZ = 7, deadTimer = 0;
+    var best = 0, shownScore = -1, shownCoins = -1;
+    try { best = parseInt(localStorage.getItem('dzaky-runner-best'), 10) || 0; } catch (e) {}
+    elBest.textContent = best;
+
+    function mat(c) { return new T.MeshLambertMaterial({ color: c }); }
+    function rnd(a, b) { return a + Math.random() * (b - a); }
+
+    /* ---------- Pemuatan Three.js ---------- */
+    function prepare() {
+      if (ready) return Promise.resolve();
+      if (!loading) {
+        loading = new Promise(function (resolve, reject) {
+          function done() { if (init()) resolve(); else reject(new Error('webgl')); }
+          if (window.THREE) { done(); return; }
+          var s = document.createElement('script');
+          s.src = THREE_URL;
+          s.onload = done;
+          s.onerror = function () { reject(new Error('net')); };
+          document.head.appendChild(s);
+        }).catch(function (err) { loading = null; throw err; });
+      }
+      return loading;
+    }
+
+    /* ---------- Membangun dunia ---------- */
+    function windowTexture(rows) {
+      var c = document.createElement('canvas');
+      c.width = 128; c.height = 256;
+      var x = c.getContext('2d');
+      x.fillStyle = '#141838'; x.fillRect(0, 0, 128, 256);
+      var cols = 4, cw = 128 / cols, ch = 256 / rows;
+      for (var r = 0; r < rows; r++) {
+        for (var q = 0; q < cols; q++) {
+          var lit = Math.random() < 0.45;
+          x.fillStyle = lit ? (Math.random() < 0.7 ? '#ffd36b' : '#8fd3ff') : '#0b0e24';
+          x.fillRect(q * cw + cw * 0.2, r * ch + ch * 0.22, cw * 0.6, ch * 0.56);
+        }
+      }
+      return new T.CanvasTexture(c);
+    }
+
+    function placeBuilding(b, k) {
+      b.cls = k;
+      b.off = rnd(0, 1.5);
+      b.mesh.geometry = k.geo;
+      b.mesh.material = k.mat;
+      b.mesh.position.set(b.side * (10 + b.off), k.h / 2, b.z);
+    }
+
+    function buildHero() {
+      var root = new T.Group(), body = new T.Group();
+      root.add(body);
+      var suit = mat(0x11245c), red = mat(0xe11d2e);
+      var glow = new T.MeshBasicMaterial({ color: 0x8ff3ff });
+      function part(geo, m, x, y, z, parent) {
+        var o = new T.Mesh(geo, m);
+        o.position.set(x, y, z);
+        (parent || body).add(o);
+        return o;
+      }
+      part(new T.BoxGeometry(0.8, 0.85, 0.46), suit, 0, 1.15, 0);
+      part(new T.BoxGeometry(0.84, 0.14, 0.5), red, 0, 0.78, 0);
+      var emblem = part(new T.BoxGeometry(0.24, 0.24, 0.04), glow, 0, 1.2, -0.25);
+      emblem.rotation.z = Math.PI / 4;
+      part(new T.SphereGeometry(0.28, 16, 12), suit, 0, 1.82, 0);
+      part(new T.BoxGeometry(0.42, 0.13, 0.12), glow, 0, 1.84, -0.22);
+      part(new T.CylinderGeometry(0.29, 0.29, 0.08, 16), red, 0, 1.98, 0);
+      function limb(x, y, w, h, d, withWrist) {
+        var pv = new T.Group();
+        pv.position.set(x, y, 0);
+        part(new T.BoxGeometry(w, h, d), suit, 0, -h / 2, 0, pv);
+        if (withWrist) part(new T.BoxGeometry(w + 0.04, 0.1, d + 0.04), glow, 0, -h + 0.12, 0, pv);
+        else part(new T.BoxGeometry(w + 0.02, 0.14, d + 0.1), red, 0, -h + 0.07, -0.05, pv);
+        body.add(pv);
+        return pv;
+      }
+      var armL = limb(-0.53, 1.5, 0.22, 0.7, 0.24, true);
+      var armR = limb(0.53, 1.5, 0.22, 0.7, 0.24, true);
+      var legL = limb(-0.2, 0.75, 0.3, 0.75, 0.34, false);
+      var legR = limb(0.2, 0.75, 0.3, 0.75, 0.34, false);
+      var scarf = new T.Group();
+      scarf.position.set(0, 1.55, 0.2);
+      part(new T.BoxGeometry(0.36, 0.1, 1.0), red, 0, 0, 0.5, scarf);
+      body.add(scarf);
+      return { root: root, body: body, armL: armL, armR: armR, legL: legL, legR: legR, scarf: scarf };
+    }
+
+    function init() {
+      if (ready) return true;
+      T = window.THREE;
+      try { renderer = new T.WebGLRenderer({ antialias: true }); } catch (e) { return false; }
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+      var cv = renderer.domElement;
+      cv.className = 'game-canvas';
+      cv.setAttribute('role', 'img');
+      cv.setAttribute('aria-label', 'Game parkour 3D');
+      arena.insertBefore(cv, arena.firstChild);
+
+      scene = new T.Scene();
+      var g = document.createElement('canvas');
+      g.width = 2; g.height = 256;
+      var gx = g.getContext('2d');
+      var gr = gx.createLinearGradient(0, 0, 0, 256);
+      gr.addColorStop(0, '#0a1236'); gr.addColorStop(0.55, '#1f3a8f');
+      gr.addColorStop(0.85, '#b3253f'); gr.addColorStop(1, '#e8632f');
+      gx.fillStyle = gr; gx.fillRect(0, 0, 2, 256);
+      scene.background = new T.CanvasTexture(g);
+      scene.fog = new T.Fog(0x3b2f7a, 40, 125);
+
+      camera = new T.PerspectiveCamera(58, 1, 0.1, 200);
+      scene.add(new T.HemisphereLight(0xaab8ff, 0x20203a, 0.95));
+      var sun = new T.DirectionalLight(0xffe3c8, 0.8);
+      sun.position.set(-6, 12, 8);
+      scene.add(sun);
+
+      // Jalan
+      var rc = document.createElement('canvas');
+      rc.width = 256; rc.height = 256;
+      var rx = rc.getContext('2d');
+      rx.fillStyle = '#1a1f3d'; rx.fillRect(0, 0, 256, 256);
+      rx.fillStyle = 'rgba(255,255,255,.55)';
+      [0.35, 0.65].forEach(function (u) { rx.fillRect(u * 256 - 2, 0, 4, 128); });
+      rx.fillStyle = '#e11d2e';
+      rx.fillRect(2, 0, 5, 256); rx.fillRect(249, 0, 5, 256);
+      roadTex = new T.CanvasTexture(rc);
+      roadTex.wrapS = T.RepeatWrapping; roadTex.wrapT = T.RepeatWrapping;
+      roadTex.repeat.set(1, 20);
+      roadTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      var road = new T.Mesh(new T.PlaneGeometry(8, 200), new T.MeshLambertMaterial({ map: roadTex }));
+      road.rotation.x = -Math.PI / 2;
+      road.position.set(0, 0, -90);
+      scene.add(road);
+      [-1, 1].forEach(function (s) {
+        var w = new T.Mesh(new T.BoxGeometry(3, 0.3, 200), mat(0x2a3058));
+        w.position.set(s * 5.5, 0.15, -90);
+        scene.add(w);
+      });
+
+      // Gedung
+      var classes = [{ h: 10, rows: 5 }, { h: 18, rows: 9 }, { h: 28, rows: 14 }].map(function (k) {
+        var tex = windowTexture(k.rows);
+        return {
+          h: k.h,
+          geo: new T.BoxGeometry(6, k.h, 8),
+          mat: new T.MeshLambertMaterial({ color: 0xffffff, map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 0.55 })
+        };
+      });
+      [-1, 1].forEach(function (side) {
+        for (var i = 0; i < 20; i++) {
+          var b = { mesh: new T.Mesh(classes[0].geo, classes[0].mat), side: side, z: 16 - i * 8, cls: null, off: 0 };
+          placeBuilding(b, classes[Math.floor(Math.random() * 3)]);
+          scene.add(b.mesh);
+          buildings.push(b);
+        }
+      });
+      G.classes = classes;
+
+      // Bentuk bersama untuk rintangan dan koin
+      G.low = new T.BoxGeometry(2.1, 0.9, 0.6);
+      G.lowStripe = new T.BoxGeometry(2.12, 0.18, 0.62);
+      G.post = new T.BoxGeometry(0.18, 2.4, 0.18);
+      G.beam = new T.BoxGeometry(2.2, 0.7, 0.5);
+      G.beamStripe = new T.BoxGeometry(2.22, 0.12, 0.52);
+      G.block = new T.BoxGeometry(2.0, 3.0, 3.6);
+      G.blockStripe = new T.BoxGeometry(2.02, 0.16, 3.62);
+      G.coin = new T.TorusGeometry(0.34, 0.1, 8, 18);
+      M.red = mat(0xe11d2e); M.white = mat(0xf3f5ff); M.blue = mat(0x1f4fd8); M.metal = mat(0x39406b);
+      M.coin = new T.MeshLambertMaterial({ color: 0x7fe9ff, emissive: 0x2aa9d6 });
+
+      hero = buildHero();
+      scene.add(hero.root);
+      shadow = new T.Mesh(new T.CircleGeometry(0.55, 16), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.35 }));
+      shadow.rotation.x = -Math.PI / 2;
+      shadow.position.y = 0.04;
+      scene.add(shadow);
+      webMesh = new T.Mesh(new T.BoxGeometry(0.05, 0.05, 1), new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.9 }));
+      webMesh.visible = false;
+      scene.add(webMesh);
+
+      ready = true;
+      resize();
+      return true;
+    }
+
+    function resize() {
+      if (!ready) return;
+      var w = arena.clientWidth, h = arena.clientHeight;
+      if (!w || !h) return;
+      renderer.setSize(w, h, false);
+      var a = w / h;
+      camera.aspect = a;
+      camera.fov = a < 1 ? 70 : 58;
+      camBaseY = 4.3 + Math.max(0, 1.2 - a) * 1.6;
+      camZ = 7 + Math.max(0, 1.3 - a) * 4;
+      camera.position.z = camZ;
+      camera.updateProjectionMatrix();
+    }
+
+    /* ---------- Rintangan dan koin ---------- */
+    function box(geo, m, x, y, z, parent) {
+      var o = new T.Mesh(geo, m);
+      o.position.set(x, y, z);
+      parent.add(o);
+    }
+    function makeLow() {
+      var g = new T.Group();
+      box(G.low, M.red, 0, 0.45, 0, g);
+      box(G.lowStripe, M.white, 0, 0.62, 0, g);
+      return g;
+    }
+    function makeOver() {
+      var g = new T.Group();
+      box(G.post, M.metal, -0.95, 1.2, 0, g);
+      box(G.post, M.metal, 0.95, 1.2, 0, g);
+      box(G.beam, M.metal, 0, 1.95, 0, g);
+      box(G.beamStripe, M.red, 0, 1.95, 0, g);
+      return g;
+    }
+    function makeBlock() {
+      var g = new T.Group();
+      box(G.block, M.blue, 0, 1.5, 0, g);
+      box(G.blockStripe, M.white, 0, 2.3, 0, g);
+      box(G.blockStripe, M.white, 0, 0.7, 0, g);
+      return g;
+    }
+    function addObstacle(lane, type, z) {
+      var obj = type === 'low' ? makeLow() : (type === 'over' ? makeOver() : makeBlock());
+      obj.position.set(LANES[lane], 0, z);
+      scene.add(obj);
+      obstacles.push({ obj: obj, type: type, x: LANES[lane], z: z, hd: type === 'block' ? 1.8 : 0.3 });
+    }
+    function addCoin(lane, z) {
+      var m = new T.Mesh(G.coin, M.coin);
+      m.position.set(LANES[lane], 1.2, z);
+      scene.add(m);
+      coinList.push({ m: m, x: LANES[lane], z: z });
+    }
+
+    function gapNow() { return 16 + speed * 0.5 + Math.random() * 6; }
+
+    function buildRow(z, gapUsed) {
+      var free = Math.floor(Math.random() * 3);
+      var n = Math.random() < 0.12 ? 0 : (Math.random() < 0.55 ? 1 : 2);
+      var others = [0, 1, 2].filter(function (l) { return l !== free; });
+      if (Math.random() < 0.5) others.reverse();
+      for (var i = 0; i < n; i++) {
+        var r = Math.random();
+        addObstacle(others[i], r < 0.34 ? 'low' : (r < 0.67 ? 'over' : 'block'), z);
+      }
+      var count = Math.max(3, Math.floor((gapUsed - 8) / 2));
+      for (var k = 0; k < count; k++) addCoin(free, z + 4 + k * 2);
+    }
+
+    function populate() {
+      var z = -42, prevGap = 38, g;
+      farRowZ = 0;
+      while (z > SPAWN_Z) {
+        buildRow(z, prevGap);
+        farRowZ = z;
+        g = gapNow();
+        z -= g;
+        prevGap = g;
+      }
+      nextGap = prevGap;
+    }
+
+    function clearWorld() {
+      obstacles.forEach(function (o) { scene.remove(o.obj); });
+      coinList.forEach(function (c) { scene.remove(c.m); });
+      obstacles = []; coinList = [];
+    }
+
+    /* ---------- Kontrol ---------- */
+    function move(d) {
+      if (state !== 'running') return;
+      p.lane = Math.max(0, Math.min(2, p.lane + d));
+    }
+    function jump() {
+      if (state !== 'running' || p.y > 0.02) return;
+      p.vy = 13; p.sliding = false; p.slideT = 0; webT = 0.3;
+    }
+    function slide() {
+      if (state !== 'running') return;
+      if (p.y > 0.02) { p.vy = -26; return; }
+      p.sliding = true; p.slideT = 0.7;
+    }
+
+    window.addEventListener('keydown', function (e) {
+      if (state !== 'running' || e.ctrlKey || e.metaKey || e.altKey) return;
+      var k = e.key, used = true;
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') move(-1);
+      else if (k === 'ArrowRight' || k === 'd' || k === 'D') move(1);
+      else if (k === 'ArrowUp' || k === 'w' || k === 'W' || k === ' ') jump();
+      else if (k === 'ArrowDown' || k === 's' || k === 'S') slide();
+      else used = false;
+      if (used) e.preventDefault();
+    });
+
+    var sx = 0, sy = 0, tracking = false;
+    arena.addEventListener('pointerdown', function (e) {
+      if (state !== 'running') return;
+      sx = e.clientX; sy = e.clientY; tracking = true;
+    });
+    arena.addEventListener('pointermove', function (e) {
+      if (!tracking) return;
+      var dx = e.clientX - sx, dy = e.clientY - sy;
+      if (Math.abs(dx) < 28 && Math.abs(dy) < 28) return;
+      tracking = false;
+      if (Math.abs(dx) > Math.abs(dy)) move(dx > 0 ? 1 : -1);
+      else if (dy < 0) jump(); else slide();
+    });
+    arena.addEventListener('pointerup', function () {
+      if (tracking) { tracking = false; jump(); }
+    });
+    arena.addEventListener('pointercancel', function () { tracking = false; });
+
+    if (pad) {
+      pad.addEventListener('pointerdown', function (ev) {
+        var b = ev.target.closest('button');
+        if (!b || state !== 'running') return;
+        ev.preventDefault();
+        var a = b.getAttribute('data-act');
+        if (a === 'left') move(-1); else if (a === 'right') move(1);
+        else if (a === 'up') jump(); else slide();
+      });
+    }
+
+    /* ---------- Animasi karakter ---------- */
+    function pose(dt) {
+      runT += dt * (7 + speed * 0.32);
+      var s = Math.sin(runT), h = hero, air = p.y > 0.02;
+      h.root.position.set(p.x, p.y + (p.sliding ? 0.12 : 0), 0);
+      h.root.rotation.z = 0;
+      h.body.rotation.z = (p.x - LANES[p.lane]) * 0.15;
+      if (state === 'dead') {
+        h.body.rotation.x = Math.min(1.5, deadT * 6);
+        h.armL.rotation.x = -1.2; h.armR.rotation.x = -0.8;
+        h.legL.rotation.x = 0.4; h.legR.rotation.x = -0.3;
+      } else if (p.sliding) {
+        h.body.rotation.x = 1.2;
+        h.armL.rotation.x = -2.0; h.armR.rotation.x = -2.0;
+        h.legL.rotation.x = 0; h.legR.rotation.x = 0;
+      } else if (air) {
+        h.body.rotation.x = -0.15;
+        h.legL.rotation.x = -0.9; h.legR.rotation.x = 0.4;
+        h.armL.rotation.x = -2.6; h.armR.rotation.x = -2.2;
+      } else {
+        h.body.rotation.x = -0.12;
+        h.legL.rotation.x = s * 0.95; h.legR.rotation.x = -s * 0.95;
+        h.armL.rotation.x = -s * 0.9; h.armR.rotation.x = s * 0.9;
+        h.root.position.y += Math.abs(s) * 0.06;
+      }
+      h.scarf.rotation.x = -0.25 + Math.sin(runT * 0.9) * 0.15;
+      shadow.position.x = p.x;
+      var sc = Math.max(0.4, 1 - p.y * 0.25);
+      shadow.scale.set(sc, sc, sc);
+    }
+
+    /* ---------- Pembaruan per frame ---------- */
+    function crash() {
+      state = 'dead'; deadT = 0; shake = 1;
+      arena.classList.remove('playing');
+      deadTimer = setTimeout(showOver, 900);
+    }
+
+    function score() { return Math.floor(dist) + coins * 10; }
+
+    function update(dt) {
+      var running = state === 'running';
+      if (running) {
+        time += dt;
+        speed = Math.min(MAX, BASE + time * 0.4);
+        dist += speed * dt * 0.6;
+      } else if (state === 'idle') {
+        speed = 7;
+      } else if (state === 'dead') {
+        speed = Math.max(0, speed - 45 * dt);
+        deadT += dt;
+      }
+      var dz = speed * dt, i;
+      roadTex.offset.y += dz / 10;
+      for (i = 0; i < buildings.length; i++) {
+        var b = buildings[i];
+        b.z += dz;
+        if (b.z > 18) { b.z -= 160; placeBuilding(b, G.classes[Math.floor(Math.random() * 3)]); }
+        b.mesh.position.z = b.z;
+      }
+
+      if (running) {
+        if (p.y > 0 || p.vy > 0) {
+          p.vy -= 38 * dt;
+          p.y += p.vy * dt;
+          if (p.y <= 0) { p.y = 0; p.vy = 0; }
+        }
+        if (p.sliding) { p.slideT -= dt; if (p.slideT <= 0) p.sliding = false; }
+        p.x += (LANES[p.lane] - p.x) * Math.min(1, dt * 14);
+        farRowZ += dz;
+        if (farRowZ >= SPAWN_Z + nextGap) {
+          buildRow(SPAWN_Z, nextGap);
+          farRowZ = SPAWN_Z;
+          nextGap = gapNow();
+        }
+      }
+
+      if (running || state === 'dead') {
+        for (i = obstacles.length - 1; i >= 0; i--) {
+          var o = obstacles[i];
+          o.z += dz;
+          o.obj.position.z = o.z;
+          if (o.z > 10) { scene.remove(o.obj); obstacles.splice(i, 1); }
+        }
+        for (i = coinList.length - 1; i >= 0; i--) {
+          var c = coinList[i];
+          c.z += dz;
+          c.m.position.z = c.z;
+          c.m.rotation.y += dt * 4;
+          if (c.z > 10) { scene.remove(c.m); coinList.splice(i, 1); }
+        }
+      }
+
+      if (running) {
+        var top = p.y + (p.sliding ? 0.8 : 2.0), hit = false;
+        for (i = 0; i < obstacles.length && !hit; i++) {
+          var ob = obstacles[i];
+          if (Math.abs(ob.z) < ob.hd + 0.3 && Math.abs(p.x - ob.x) < 1.05) {
+            if (ob.type === 'low' && p.y < 0.85) hit = true;
+            else if (ob.type === 'over' && top > 1.6) hit = true;
+            else if (ob.type === 'block' && p.y < 2.9) hit = true;
+          }
+        }
+        if (hit) crash();
+        for (i = coinList.length - 1; i >= 0; i--) {
+          var cc = coinList[i];
+          if (Math.abs(cc.z) < 0.9 && Math.abs(cc.x - p.x) < 1.1 && Math.abs(1.2 - (p.y + (p.sliding ? 0.4 : 1.0))) < 1.3) {
+            scene.remove(cc.m); coinList.splice(i, 1); coins++;
+          }
+        }
+      }
+
+      pose(dt);
+
+      // Jaring saat melompat
+      if (webT > 0) {
+        webT -= dt;
+        if (webT > 0) {
+          var sxw = p.x + 0.45, syw = p.y + 1.3;
+          var ex = p.x, ey = 8, ez = -6 + (0.3 - webT) * speed;
+          var len = Math.sqrt((ex - sxw) * (ex - sxw) + (ey - syw) * (ey - syw) + ez * ez);
+          webMesh.position.set((sxw + ex) / 2, (syw + ey) / 2, ez / 2);
+          webMesh.scale.set(1, 1, len);
+          webMesh.lookAt(ex, ey, ez);
+          webMesh.material.opacity = webT / 0.3;
+          webMesh.visible = true;
+        } else webMesh.visible = false;
+      }
+
+      // Kamera
+      var cx = p.x * 0.55;
+      camera.position.x += (cx - camera.position.x) * Math.min(1, dt * 6);
+      camera.position.y = camBaseY + p.y * 0.25;
+      if (shake > 0) {
+        camera.position.x += (Math.random() - 0.5) * shake * 0.5;
+        camera.position.y += (Math.random() - 0.5) * shake * 0.5;
+        shake = Math.max(0, shake - dt * 2);
+      }
+      camera.lookAt(p.x * 0.35, 1.5, -9);
+
+      var sc = score();
+      if (sc !== shownScore) { shownScore = sc; elScore.textContent = sc; }
+      if (coins !== shownCoins) { shownCoins = coins; elCoins.textContent = coins; }
+    }
+
+    function frame(ts) {
+      raf = requestAnimationFrame(frame);
+      var dt = Math.min(0.05, (ts - last) / 1000) || 0.016;
+      last = ts;
+      if (state !== 'paused') update(dt);
+      renderer.render(scene, camera);
+    }
+    function startLoop() {
+      if (raf || !ready || !visible || document.hidden) return;
+      last = performance.now();
+      raf = requestAnimationFrame(frame);
+    }
+    function stopLoop() { cancelAnimationFrame(raf); raf = 0; }
+
+    /* ---------- Alur permainan ---------- */
+    function showOverlay(t, msg, btn) {
+      title.textContent = t; text.textContent = msg; startBtn.textContent = btn;
+      startBtn.disabled = false;
+      overlay.hidden = false;
+    }
+
+    function showOver() {
+      var sc = score(), record = sc > best;
+      if (record) {
+        best = sc; elBest.textContent = best;
+        try { localStorage.setItem('dzaky-runner-best', String(best)); } catch (e) {}
+      }
+      var rank = sc >= 1500 ? 'Legenda kota!' : (sc >= 800 ? 'Pelari atap yang hebat.' : (sc >= 300 ? 'Lumayan, terus berlatih.' : 'Kota masih menunggu aksimu.'));
+      showOverlay(record && sc > 0 ? 'Rekor baru!' : 'Game over',
+        'Skor kamu ' + sc + ' dengan ' + coins + ' koin. ' + rank, 'Main lagi');
+      setTimeout(function () { if (state === 'dead') startBtn.focus({ preventScroll: true }); }, 500);
+    }
+
+    function showError() {
+      state = 'idle';
+      showOverlay('Game belum bisa dimuat',
+        'Game 3D butuh koneksi internet dan browser dengan WebGL. Periksa koneksi, lalu coba lagi.', 'Coba lagi');
+    }
+
+    function startGame() {
+      clearTimeout(deadTimer);
+      clearWorld();
+      p.x = 0; p.y = 0; p.vy = 0; p.lane = 1; p.sliding = false; p.slideT = 0;
+      time = 0; dist = 0; coins = 0; speed = BASE; shake = 0; deadT = 0; webT = 0;
+      shownScore = -1; shownCoins = -1;
+      hero.body.rotation.set(0, 0, 0);
+      populate();
+      state = 'running';
+      overlay.hidden = true;
+      arena.classList.add('playing');
+      resize();
+      startLoop();
+    }
+
+    function pauseGame() {
+      if (state !== 'running') return;
+      state = 'paused';
+      arena.classList.remove('playing');
+      showOverlay('Dijeda', 'Game berhenti sementara. Lanjutkan saat kamu siap.', 'Lanjut');
+    }
+
+    function resumeGame() {
+      state = 'running';
+      overlay.hidden = true;
+      arena.classList.add('playing');
+      startLoop();
+    }
+
+    startBtn.addEventListener('click', function () {
+      if (state === 'paused') { resumeGame(); return; }
+      startBtn.disabled = true;
+      startBtn.textContent = 'Memuat...';
+      prepare().then(startGame).catch(showError);
+    });
+
+    // Muat lebih awal saat bagian game mendekati layar, jeda saat keluar layar
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        if (es[0].isIntersecting) prepare().then(function () { if (visible) startLoop(); }).catch(function () {});
+      }, { rootMargin: '600px' }).observe(arena);
+      new IntersectionObserver(function (es) {
+        visible = es[0].isIntersecting;
+        if (visible) startLoop();
+        else { pauseGame(); stopLoop(); }
+      }, { threshold: 0.25 }).observe(arena);
+    } else {
+      visible = true;
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) { pauseGame(); stopLoop(); } else startLoop();
+    });
+    if ('ResizeObserver' in window) new ResizeObserver(resize).observe(arena);
+    else window.addEventListener('resize', resize);
+  })();
 
   // Contact form -> mailto
   var form = document.getElementById('contactForm');
